@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d2b22">
+<title>Bonusgeschenk</title>
+<meta name="claude:search" content="A German pixel art Christmas page that asks someone to be your girlfriend. Two dogs in Santa hats sleep by a tree, the Nein button plays gags, and Ja starts a colorful condom rain.">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d2b22;--card:#153d30;--ink:#fff6e9;--soft:#cfe3d6;--accent:#d7263d;--on:#fff6e9;--line:#d7263d;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:1.05rem/1.5 Nunito,system-ui,sans-serif;display:flex;min-height:100vh;min-height:100dvh;padding:max(30px,calc(env(safe-area-inset-top) + 26px)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));-webkit-text-size-adjust:100%;overflow-x:hidden;transition:transform .6s}
+body.flip{transform:rotate(180deg)}
+main{margin:auto;width:100%;max-width:440px;background:var(--card);border:4px solid var(--line);padding:14px;text-align:center}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+h1{font:700 1.8rem/1.2 "Pixelify Sans",monospace;margin:18px 0 8px;text-wrap:balance}
+p{margin:0 0 16px;color:var(--soft);min-height:1.5em}
+.row{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:center;min-height:130px}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:700 1.25rem "Pixelify Sans",monospace;padding:12px 24px;border:3px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block;margin-top:4px;transition:transform .25s}
+.primary{background:var(--accent);color:var(--on)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.link{border:0;background:none;font:400 .95rem Nunito,sans-serif;text-decoration:underline;color:var(--soft);padding:12px}
+[hidden]{display:none!important}
+.fall{position:fixed;top:-50px;pointer-events:none;z-index:9;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(calc(100vh + 100px)) rotate(540deg)}}
+@media (max-height:700px){h1{font-size:1.45rem;margin:10px 0 6px}canvas{max-width:260px;margin:auto}p{margin-bottom:8px}.row{min-height:120px;gap:14px 28px}}
+/* christmas frame, lights and snow */
+main{position:relative;z-index:1;border:10px solid transparent;border-image:repeating-linear-gradient(45deg,#d7263d 0 10px,#fff6e9 10px 20px) 10;box-shadow:0 0 0 4px #0a1f18,0 0 40px #ffd16633}
+h1{color:#ffe3a3}
+h1::before,h1::after{content:" \2736";font-size:.6em;color:#ffd166;vertical-align:middle}
+#no:not(.primary){border-color:#ffd166}
+.lights{position:fixed;top:env(safe-area-inset-top);left:0;right:0;display:flex;justify-content:space-around;border-top:2px solid #06140f;pointer-events:none;z-index:2}
+.lights i{width:9px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:blink 1.6s infinite alternate}
+.flake{position:fixed;top:-10px;border-radius:50%;background:#fff;opacity:.7;pointer-events:none;z-index:0;animation:snow linear infinite}
+@keyframes blink{to{opacity:.35}}
+@keyframes snow{to{transform:translate(30px,calc(100vh + 40px))}}
+@media (prefers-reduced-motion:reduce){.lights i{animation:none}.flake{display:none}}
+.stage{position:relative}
+#bubble{position:absolute;bottom:61%;width:max-content;max-width:56%;background:#fff6e9;color:#1b1024;border:3px solid #1b1024;padding:4px 10px;font:700 .95rem/1.25 "Pixelify Sans",monospace;animation:pop .25s}
+#bubble::after{content:"";position:absolute;top:100%;border:7px solid transparent;border-top:12px solid #1b1024}
+#bubble.left{right:54%}
+#bubble.left::after{right:6px}
+#bubble.right{left:54%}
+#bubble.right::after{left:6px}
+@keyframes pop{from{scale:.5}}
+.shake{animation:shake .12s 8}
+.spin{animation:spin .7s 2}
+@keyframes shake{50%{translate:10px -4px}}
+@keyframes spin{to{rotate:360deg}}
+</style>
+</head>
+<body>
+<div class="lights" aria-hidden="true"></div>
+<main>
+<div class="stage"><canvas id="c" width="160" height="120" role="img" aria-label="Zwei Hunde mit Weihnachtsmützen schlafen aneinandergekuschelt neben einem Weihnachtsbaum"></canvas><div id="bubble" hidden></div></div>
+<div aria-live="polite">
+<section id="intro">
+<h1>Heli, Bonusgeschenk für dich</h1>
+<p></p>
+<button class="primary" id="open">Auspacken</button>
+</section>
+<section id="ask" hidden>
+<h1>Willst du meine Freundin sein?</h1>
+<p id="note"></p>
+<div class="row"><button class="primary" id="yes">Ja</button><button id="no">Nein</button></div>
+<button class="link" id="really" hidden>okay, ernsthaft: nein</button>
+</section>
+<section id="yesView" hidden>
+<h1>Beste Weihnachten überhaupt</h1>
+<button class="link" data-back>zurück</button>
+</section>
+<section id="noView" hidden>
+<h1>Das ist okay</h1>
+<p>Danke, dass du ehrlich bist. Ich mag dich trotzdem, und wir können in Ruhe reden.</p>
+<button class="link" data-back>zurück</button>
+</section>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const g = $("c").getContext("2d");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// pixel helpers
+function r(x,y,w,h,c){ g.fillStyle=c; g.fillRect(Math.round(x),Math.round(y),w,h); }
+function e(cx,cy,rx,ry,c){ g.fillStyle=c; for(let y=-ry;y<=ry;y++){ const w=Math.round(rx*Math.sqrt(1-(y*y)/((ry+.4)**2))); g.fillRect(Math.round(cx)-w,Math.round(cy)+y,2*w+1,1); } }
+function o(cx,cy,rx,ry,c){ e(cx,cy,rx+1,ry+1,"#1b1024"); e(cx,cy,rx,ry,c); }
+function tri(x1,y1,x2,y2,x3,y3,c){ g.fillStyle=c; const s=(ax,ay,bx,by,px,py)=>(bx-ax)*(py-ay)-(by-ay)*(px-ax);
+  for(let y=Math.min(y1,y2,y3);y<=Math.max(y1,y2,y3);y++) for(let x=Math.min(x1,x2,x3);x<=Math.max(x1,x2,x3);x++){
+    const a=s(x1,y1,x2,y2,x,y),b=s(x2,y2,x3,y3,x,y),d=s(x3,y3,x1,y1,x,y);
+    if((a>=0&&b>=0&&d>=0)||(a<=0&&b<=0&&d<=0)) g.fillRect(x,y,1,1); } }
+function hat(x,y,dir){ tri(x-9,y,x+9,y,x+dir*9,y-13,"#e23b4e"); r(x-10,y,21,3,"#fff6ee"); e(x+dir*10,y-13,2,2,"#fff6ee"); }
+
+function fluffyHead(K,W){
+  o(68,75,15,13,K); for(const [x,y] of [[57,66],[64,62],[73,63],[80,69],[54,74]]) e(x,y,3,3,K);
+  o(55,80,5,9,K); o(81,80,5,9,K);
+  e(69,83,9,6,"#d9d2d6"); e(69,89,8,4,W);
+  r(61,73,5,1,"#d9d2d6"); r(72,73,5,1,"#d9d2d6"); r(67,79,5,3,"#0e0912"); r(69,83,1,2,"#0e0912");
+  r(62,77,2,1,"#ff8fa3"); r(76,77,2,1,"#ff8fa3");
+}
+function smoothHead(K,W){
+  tri(78,73,83,54,90,69,K); tri(97,69,105,54,109,74,K); tri(82,69,84,60,87,68,"#d98a9a"); tri(100,68,103,60,106,70,"#d98a9a");
+  o(93,79,15,13,K);
+  tri(93,67,89,82,97,82,W); e(93,86,8,6,W);
+  r(84,77,5,1,W); r(98,77,5,1,W); r(91,82,5,3,"#0e0912"); r(93,86,1,2,"#0e0912");
+  r(84,83,2,1,"#ff8fa3"); r(101,83,2,1,"#ff8fa3");
+}
+// spaghetti scene after Ja: heads move together along one noodle, then a kiss
+let pasta=0;
+function drawPasta(ms){
+  const K="#2a2230", W="#f4eee8", p=still?1:((ms-pasta)/1000%6)/4, k=Math.min(p,1);
+  r(0,0,160,120,"#3b2d5e");
+  for(let i=0;i<13;i++){ const x=6+i*12.5; r(x-6,5,13,1,"#1b1024"); r(x,6,2,3,(Math.floor(ms/600)+i)%2?"#ffd166":"#ff8fa3"); }
+  const lx=42+k*22, rx=118-k*22;
+  o(lx-6,92,20,20,W); o(rx+6,92,19,20,W); e(lx-14,86,9,8,K);
+  g.save(); g.translate(Math.round(lx)-68,-10); fluffyHead(K,W); hat(68,63,-1); g.restore();
+  g.save(); g.translate(Math.round(rx)-93,-12); smoothHead(K,W); hat(93,67,1); g.restore();
+  // noodle from mouth to mouth
+  const x1=lx+3, x2=rx-2;
+  for(let x=x1;x<=x2;x++){ const q=(x-x1)/Math.max(1,x2-x1); r(x,76+Math.sin(q*Math.PI)*14*(1-k),2,2,"#ffd166"); }
+  // table, plate, meatballs
+  r(0,96,160,24,"#b8324f"); r(0,96,160,2,"#fff6ee");
+  o(80,104,34,8,"#fff6ee");
+  for(let i=0;i<9;i++) e(62+i*4.5,102+(i%3),5,2,i%2?"#ffd166":"#f0b849");
+  o(72,101,4,3,"#7a3b24"); o(89,102,4,3,"#7a3b24"); e(80,99,5,2,"#e23b4e");
+  r(136,86,4,14,"#fff6ee"); e(137,82-(Math.floor(ms/250)%2),2,3,"#ffd166");
+  if(p>=1) for(const [x,y] of [[77,42],[62,30],[95,26]]){ r(x,y,3,3,"#ff5c7a"); r(x+4,y,3,3,"#ff5c7a"); r(x,y+3,7,2,"#ff5c7a"); r(x+2,y+5,3,2,"#ff5c7a"); r(x+3,y+7,1,1,"#ff5c7a"); }
+}
+const snow=[...Array(28)].map((_,i)=>({x:(i*37)%38,y:(i*53)%40,s:4+i%5}));
+function draw(ms){
+  if(!still) requestAnimationFrame(draw);
+  if(pasta) return drawPasta(ms);
+  const t=still?0:ms/1000, b=Math.sin(t*2)>0?1:0, K="#2a2230", W="#f4eee8";
+  r(0,0,160,120,"#3b2d5e"); r(0,86,160,34,"#8a5640"); for(let y=92;y<120;y+=8) r(0,y,160,1,"#6f4233");
+  // window
+  r(9,17,44,46,"#c98d5b"); r(12,20,38,40,"#101a44"); e(40,29,5,5,"#ffe9a8"); e(42,27,4,4,"#101a44");
+  snow.forEach(f=>r(12+f.x,20+(f.y+t*f.s)%40,1,1,"#fff"));
+  r(30,20,2,40,"#c98d5b"); r(12,39,38,2,"#c98d5b"); r(9,60,44,3,"#fff6ee");
+  // tree
+  r(131,82,8,10,"#5a3527");
+  [[34,56,13],[46,71,18],[60,86,23]].forEach(([a,z,w])=>tri(135-w,z,135+w,z,135,a-12,"#2f8a5b"));
+  [[131,36],[139,44],[127,52],[143,54],[122,66],[135,62],[148,68],[118,80],[133,76],[150,81],[142,84]].forEach(([x,y],i)=>
+    r(x,y,3,3,(Math.floor(t*2)+i)%3?["#ffd166","#ff5c7a","#6ee7ff"][i%3]:"#fff"));
+  r(133,18,5,5,"#ffd166"); r(135,16,1,9,"#ffd166"); r(131,20,9,1,"#ffd166");
+  // fairy lights
+  for(let i=0;i<13;i++){ const x=6+i*12.5,y=5+Math.round(Math.sin(i*1.4)*2); r(x-6,y-1,13,1,"#1b1024"); r(x,y,2,3,(Math.floor(t*1.5)+i)%2?"#ffd166":"#ff8fa3"); }
+  // presents
+  r(5,92,17,14,"#6ee7ff"); r(12,92,3,14,"#ff5c7a"); r(143,96,13,11,"#ff5c7a"); r(148,96,3,11,"#ffd166");
+  // dog bed
+  o(80,101,60,15,"#b8324f"); e(80,98,52,11,"#e56b7f");
+
+  // fluffy dog (left)
+  [[27,98],[31,93],[26,89]].forEach(([x,y],i)=>o(x+(i==2?b:0),y,6,5,W));
+  o(52,90-b,22,14+b,W);
+  for(let i=0;i<9;i++) e(33+i*5,101+(i%2),3,3,W);
+  e(43,83-b,12,9,K); e(36,90-b,6,6,K);
+  fluffyHead(K,W);
+
+  // smooth dog (right)
+  o(126,88-b,3,9,W); o(122,80-b,4,3,W);
+  o(108,93-b,21,12+b,W); e(119,87-b,6,5,K);
+  for(const [x,y] of [[104,87],[111,94],[100,97],[116,98],[122,94]]) r(x,y-b,2,2,"#6b6270");
+  smoothHead(K,W);
+  o(86,103,7,4,W); o(102,103,7,4,W);
+
+  hat(68,63,-1); hat(93,67,1);
+  // floating heart
+  const hy=42-((t*5)%14);
+  r(80,hy,2,2,"#ff5c7a"); r(83,hy,2,2,"#ff5c7a"); r(80,hy+2,5,1,"#ff5c7a"); r(81,hy+3,3,1,"#ff5c7a"); r(82,hy+4,1,1,"#ff5c7a");
+}
+requestAnimationFrame(draw);
+
+let n=0, timers=[];
+for(let i=0;i<14;i++){ const l=document.createElement("i"); l.style.setProperty("--c",["#ff5c6c","#ffd166","#8ce99a","#6ee7ff"][i%4]); l.style.animationDelay=(i%4)*.4+"s"; document.querySelector(".lights").appendChild(l); }
+for(let i=0;i<60;i++){ const f=document.createElement("div"), z=2+Math.random()*4; f.className="flake"; f.setAttribute("aria-hidden","true");
+  f.style.cssText="left:"+Math.random()*96+"vw;width:"+z+"px;height:"+z+"px;animation-duration:"+(6+Math.random()*9)+"s;animation-delay:-"+Math.random()*15+"s"; document.body.appendChild(f); }
+function show(id){ pasta=id==="yesView"?performance.now():0; if(still) requestAnimationFrame(draw); for(const s of ["intro","ask","yesView","noView"]) $(s).hidden=s!==id; }
+function reset(){
+  n=0; sure=0; timers.forEach(clearTimeout); timers=[]; document.body.classList.remove("flip");
+  const no=$("no"); no.textContent="Nein"; no.className=""; no.style.cssText=""; $("yes").style.cssText=""; $("yes").textContent="Ja";
+  $("note").textContent=""; $("really").hidden=true; $("bubble").hidden=true;
+}
+function rain(){
+  if(still) return;
+  const colors=["#f59ac0","#e0313f","#f3e2a9","#6ee7ff","#8ce99a","#c59bff"];
+  for(let i=0;i<45;i++){
+    const d=document.createElement("div"), c=colors[i%colors.length];
+    d.className="fall";
+    d.innerHTML='<svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" fill="'+c+'" fill-opacity=".75"/><circle cx="27" cy="27" r="22" fill="none" stroke="'+c+'" stroke-width="7"/><circle cx="27" cy="27" r="18" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="2"/><circle cx="27" cy="27" r="11" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/><path d="M10 22a18 18 0 0 1 14-13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-opacity=".8"/></svg>';
+    d.style.left=Math.random()*85+"vw";
+    d.style.animationDuration=2.5+Math.random()*2.5+"s";
+    d.style.animationDelay=Math.random()*1.5+"s";
+    d.addEventListener("animationend",()=>d.remove());
+    document.body.appendChild(d);
+  }
+}
+function yes(){ reset(); show("yesView"); rain(); }
+let sure=0;
+const checks=[["Bist du sicher?","Ja, sicher"],["Wirklich wirklich sicher?","Ja, wirklich"],["Letzte Chance. Sicher?","JA!"]];
+function tryYes(){
+  if(sure>=checks.length) return yes();
+  const [q,label]=checks[sure++];
+  note(""); $("yes").textContent=label; say(q);
+  if($("no").classList.contains("primary")) $("no").textContent=label;
+}
+let dog=0;
+function say(text){ const x=$("bubble"); x.hidden=true; x.className=dog++%2?"right":"left"; x.textContent=text; void x.offsetWidth; x.hidden=false; }
+function later(f,ms){ timers.push(setTimeout(f,ms)); }
+const barks=["Verklickt.","Daneben.","Echt jetzt?","Anderer Knopf.","Nee, oder?","Nochmal."];
+const move=(el,x,y,extra="")=>el.style.transform="translate("+x+"px,"+y+"px) "+extra;
+const note=t=>$("note").textContent=t;
+const gags=[
+  no => move(no,-40,-70),
+  no => { move(no,0,0,"scale(.6)"); $("yes").style.transform="scale(1.4)"; },
+  no => no.textContent="Bist du sicher?",
+  no => [[-60,-40],[50,-90],[-30,30],[40,-20],[0,0]].forEach(([x,y],i)=>later(()=>move(no,x,y),i*280)),
+  no => no.classList.add("spin"),
+  () => { document.body.classList.add("flip"); later(()=>document.body.classList.remove("flip"),1800); },
+  no => { no.textContent="Nein ist ausverkauft"; no.style.opacity=".5"; },
+  () => { document.querySelector("main").classList.add("shake"); later(()=>document.querySelector("main").classList.remove("shake"),1000); },
+  no => { no.textContent="nein"; move(no,0,0,"scale(.3)"); note("Wo ist er hin?"); },
+  () => { note("Lade Nein... 12%"); later(()=>note("Lade Nein... 99%"),600); later(()=>note("Fehler 404: Nein nicht gefunden"),1300); },
+  no => { no.textContent="Nö"; move(no,0,0,"rotate(180deg)"); },
+  no => no.textContent="Wirklich nicht?",
+  no => { no.textContent="Ja"; no.className="primary"; note(""); $("really").hidden=false; }
+];
+$("open").onclick=()=>show("ask");
+$("yes").onclick=tryYes;
+$("no").onclick=()=>{
+  if(n>=gags.length) return tryYes();
+  const no=$("no"); timers.forEach(clearTimeout); timers=[];
+  no.className=""; no.style.cssText=""; $("yes").style.transform=""; note("");
+  document.body.classList.remove("flip"); document.querySelector("main").classList.remove("shake");
+  say(barks[n%barks.length]); void no.offsetWidth; gags[n++](no);
+};
+$("really").onclick=()=>{ reset(); show("noView"); };
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{ reset(); show("ask"); });
+</script>
+</body>
+</html>
